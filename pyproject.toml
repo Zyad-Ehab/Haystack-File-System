@@ -1,0 +1,21 @@
+[project]
+name = "haystack-lab3"
+version = "1.0.0"
+description = "A two-node, caching object store in the shape of Facebook's Haystack"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+pythonpath = ["node-b/app", "node-a/app"]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["extras", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4"]
+# E501: the formatter's job. B008: FastAPI's Depends()/File() in defaults.
+ignore = ["E501", "B008"]

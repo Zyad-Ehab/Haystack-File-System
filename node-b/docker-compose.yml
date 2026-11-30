@@ -1,0 +1,48 @@
+name: haystack-b
+
+services:
+  store:
+    build: ./app
+    env_file: .env
+    ports:
+      # This is the ONLY port on the public LAN. Node A must reach it.
+      - "8001:8001"
+    volumes:
+      # bind mount, not a named volume: the volume file must be inspectable
+      # (hexdump, du, drop_caches) during the demo and the benchmark
+      - ./data:/data/volumes
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8001/healthz',timeout=2).status==200 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    # IMPORTANT: exactly ONE uvicorn worker. The volume lock is per-process;
+    # two workers would append to one file under two locks. See D6.
+
+  redis:
+    image: redis:7-alpine
+    command:
+      - redis-server
+      - --maxmemory
+      - "512mb"
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+    ports:
+      # loopback only; 6380 on the host so a same-machine dev setup does not
+      # collide with Node A's redis on 6379
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haystack — gallery</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; font:14px/1.4 ui-sans-serif,system-ui,sans-serif;
+         background:#0d1117; color:#c9d1d9; }
+  header { position:sticky; top:0; z-index:2; display:flex; gap:12px; align-items:center;
+           padding:12px 20px; background:#161b22; border-bottom:1px solid #30363d; }
+  h1 { font-size:16px; margin:0; font-weight:600; letter-spacing:.3px; }
+  h1 span { color:#58a6ff; }
+  #stats { margin-left:auto; font-family:ui-monospace,monospace; font-size:12px; color:#8b949e; }
+  main { padding:20px; }
+  #grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); }
+  figure { margin:0; background:#161b22; border:1px solid #30363d; border-radius:8px; overflow:hidden; }
+  figure img { display:block; width:100%; height:150px; object-fit:cover; background:#0d1117; }
+  figcaption { padding:6px 8px; font-family:ui-monospace,monospace; font-size:10px;
+               color:#8b949e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  button, .file { font:inherit; padding:6px 12px; border-radius:6px; border:1px solid #30363d;
+                  background:#21262d; color:#c9d1d9; cursor:pointer; }
+  button:hover, .file:hover { background:#30363d; }
+  #msg { font-size:12px; color:#8b949e; }
+  .err { color:#f85149 !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>haystack<span>/</span>gallery</h1>
+  <label class="file">upload<input id="file" type="file" accept="image/*" hidden></label>
+  <span id="msg">idle</span>
+  <div id="stats">—</div>
+</header>
+<main><div id="grid"></div></main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const msg = (t, bad) => { $("#msg").textContent = t; $("#msg").className = bad ? "err" : ""; };
+
+async function load() {
+  msg("loading…");
+  try {
+    const r = await fetch("/api/photos?limit=60");
+    if (!r.ok) throw new Error(r.status);
+    const { items } = await r.json();
+    const grid = $("#grid");
+    grid.replaceChildren();
+    for (const it of items) {
+      const fig = document.createElement("figure");
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.src = it.url;
+      img.alt = it.id;
+      const cap = document.createElement("figcaption");
+      cap.textContent = `${it.id.slice(0,8)} · ${(it.byte_size/1024).toFixed(0)}K`;
+      fig.append(img, cap);
+      grid.append(fig);
+    }
+    msg(`${items.length} objects`);
+  } catch (e) {
+    msg("listing failed: " + e.message, true);
+  }
+}
+
+async function stats() {
+  try {
+    const r = await fetch("/healthz");
+    const b = await r.json().catch(() => ({}));
+    const down = Object.entries(b).filter(([k, v]) => k !== "status" && v !== "ok").map(([k]) => k);
+    $("#stats").textContent = r.ok ? "up" : "degraded: " + down.join(",");
+  } catch {
+    $("#stats").textContent = "down";
+  }
+}
+
+$("#file").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const fd = new FormData();
+  fd.append("file", f);
+  msg("uploading…");
+  try {
+    const r = await fetch("/api/photos", { method: "POST", body: fd });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body?.error?.code || r.status);
+    msg(`stored ${body.id.slice(0,8)} @ vol ${body.location.volume_id}+${body.location.offset}`);
+    load();
+  } catch (e) {
+    msg("upload failed: " + e.message, true);
+  } finally {
+    ev.target.value = "";
+  }
+});
+
+load();
+stats();
+setInterval(stats, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+-r node-a/app/requirements.txt
+-r node-b/app/requirements.txt
+pytest==8.3.4
+ruff==0.8.4
