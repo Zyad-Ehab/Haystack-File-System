@@ -1,8 +1,8 @@
 # Haystack File System
 
 
-| Name | Student ID |
-|---|---|
+| Name | Student ID | Email |
+|---|---|---|
 | Zyad Ehab Mohamed | 2305147 | zyadehab2005@gmail.com |
 | Mohamed Adel Refaat | 2305184 | rtashen87@gmail.com |
 | Abdelrhman El-Naggar | 2305409 | naggar023@proton.me |
