@@ -3,9 +3,9 @@
 
 | Name | Student ID |
 |---|---|
-| Zyad Ehab Mohamed | 2305147 |
-| Mohamed Adel Refaat | 2305184 |
-| Abdelrhman El-Naggar | 2305409 |
+| Zyad Ehab Mohamed | 2305147 | zyadehab2005@gmail.com |
+| Mohamed Adel Refaat | 2305184 | rtashen87@gmail.com |
+| Abdelrhman El-Naggar | 2305409 | naggar023@proton.me |
 
 A two-node, caching object store built in the shape of Facebook's
 [Haystack](https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Beaver.pdf).
