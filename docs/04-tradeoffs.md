@@ -1,4 +1,4 @@
-# 04 — Design decisions and trade-offs
+# 03 — Design decisions and trade-offs
 
 Written as decision records so the report can lift them directly. Each one names
 the alternative we rejected *and* what it would have cost.
